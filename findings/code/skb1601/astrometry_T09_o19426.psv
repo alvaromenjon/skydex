@@ -1,0 +1,36 @@
+# version=2022
+# observatory
+! mpcCode T09
+! name Subaru Telescope - Hyper Suprime-Cam
+# submitter
+! name A. Menjon
+# measurers
+! name A. Menjon
+# telescope
+! design Prime Focus
+! aperture 8.2
+! detector CCD
+! pixelScale 0.168
+# software
+! astrometry Neighbor-clean trailed-PSF fit on HSC-SSP PDR3 CORR pixels tied to Gaia DR3
+! photometry Aperture-corrected AB mags tabulated separately pending SARC guidance
+# comment
+! line Archival Subaru 8.2-m HSC-SSP PDR3 Wide single visits (PROP-ID o19426, Nov 2019-Jan 2020).
+! line FITS OBSERVER: Pan @ Mitaka (Nov 05), [Mitaka] Yasuda (Jan 01/26), Takagi (Jan 02/03),
+! line [Mitaka] Kokubo (Jan 19/20), [Mitaka] Morokuma (Jan 22), Terai (Jan 30).
+! line Observer block omitted pending MPC SARC guidance on observer credits and prog code.
+! line 12 unstacked visits in g, r2, i2, z across 9 nights (3 paired + 6 single-visit nights).
+! line Edge audit clean on 191280 (30.5 px); neighbors deblended cleanly on 203548 and 204318.
+trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
+SKB1601|CCD|T09|2019-11-05T14:56:04.461Z|161.4741729|+4.4477786|0.042|0.043|Gaia3|0.962|0.63|200|21
+SKB1601|CCD|T09|2020-01-01T12:03:17.581Z|161.7433447|+4.1662835|0.038|0.039|Gaia3|1.015|0.65|200|18
+SKB1601|CCD|T09|2020-01-02T13:34:26.360Z|161.7328560|+4.1674229|0.029|0.029|Gaia3|1.131|0.58|150|31
+SKB1601|CCD|T09|2020-01-03T11:24:06.397Z|161.7235386|+4.1685743|0.063|0.062|Gaia3|0.833|0.74|150|37
+SKB1601|CCD|T09|2020-01-19T10:35:49.485Z|161.5002382|+4.2151934|0.064|0.064|Gaia3|0.787|0.65|200|19
+SKB1601|CCD|T09|2020-01-20T10:03:11.007Z|161.4832385|+4.2195740|0.056|0.056|Gaia3|0.929|0.80|150|23
+SKB1601|CCD|T09|2020-01-20T10:57:13.039Z|161.4825683|+4.2197614|0.027|0.027|Gaia3|1.206|0.61|150|23
+SKB1601|CCD|T09|2020-01-22T10:22:24.380Z|161.4470869|+4.2291440|0.026|0.025|Gaia3|1.258|0.63|200|17
+SKB1601|CCD|T09|2020-01-22T11:10:36.339Z|161.4464700|+4.2293014|0.022|0.021|Gaia3|1.339|0.56|200|19
+SKB1601|CCD|T09|2020-01-26T09:46:08.756Z|161.3716355|+4.2500120|0.027|0.026|Gaia3|1.182|0.55|200|12
+SKB1601|CCD|T09|2020-01-30T11:13:02.761Z|161.2893355|+4.2738982|0.024|0.023|Gaia3|1.186|0.45|200|14
+SKB1601|CCD|T09|2020-01-30T12:11:40.607Z|161.2884744|+4.2741505|0.025|0.024|Gaia3|1.193|0.50|200|14

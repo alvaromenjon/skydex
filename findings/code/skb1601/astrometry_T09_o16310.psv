@@ -1,0 +1,27 @@
+# version=2022
+# observatory
+! mpcCode T09
+! name Subaru Telescope - Hyper Suprime-Cam
+# submitter
+! name A. Menjon
+# measurers
+! name A. Menjon
+# telescope
+! design Prime Focus
+! aperture 8.2
+! detector CCD
+! pixelScale 0.168
+# software
+! astrometry Neighbor-clean trailed-PSF fit on HSCLA la2020 CORR pixels tied to Gaia DR3
+! photometry Aperture-corrected AB mags tabulated separately pending SARC guidance
+# comment
+! line Archival Subaru 8.2-m HSC Legacy Archive (la2020) single visits (PROP-ID o16310).
+! line FITS OBSERVER: Jedicke, Weryk (2016-02-04 UTC; 5 x 30 s HSC-r, 14.32 arcsec in 3.85 h).
+! line Observer block omitted pending MPC SARC guidance on observer credits and prog code.
+! line Visit 55070 (HSCA05507000) excluded due to unstable centroid; logged in frames.csv.
+trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
+SKB1601|CCD|T09|2016-02-04T09:37:29.959Z|152.9317116|+9.2302392|0.061|0.062|Gaia3|0.770|0.60|30|36
+SKB1601|CCD|T09|2016-02-04T10:04:27.960Z|152.9312783|+9.2303603|0.052|0.052|Gaia3|0.766|0.50|30|36
+SKB1601|CCD|T09|2016-02-04T11:32:38.132Z|152.9297903|+9.2308071|0.055|0.055|Gaia3|0.831|0.63|30|36
+SKB1601|CCD|T09|2016-02-04T12:04:05.663Z|152.9292648|+9.2309949|0.056|0.056|Gaia3|0.844|0.66|30|36
+SKB1601|CCD|T09|2016-02-04T13:28:10.579Z|152.9278504|+9.2313757|0.041|0.042|Gaia3|0.862|0.49|30|33
