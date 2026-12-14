@@ -1,0 +1,24 @@
+# version=2022
+# observatory
+! mpcCode T09
+! name Subaru Telescope - Hyper Suprime-Cam
+# submitter
+! name A. Menjon
+# measurers
+! name A. Menjon
+# telescope
+! design Prime Focus
+! aperture 8.2
+! detector CCD
+! pixelScale 0.168
+# software
+! astrometry Simultaneous 2D empirical PSF fit on HSCLA la2020 CORR pixels tied to Gaia DR3
+! photometry Jointcal AB mag tabulated in positions_unified.csv pending SARC guidance
+# comment
+! line Archival Subaru 8.2-m HSC Legacy Archive (la2020) single visit (PROP-ID o18227).
+! line FITS OBSERVER: Sheppard,Tholen,Trujillo (2019-01-06 UTC; 380 s HSC-r2, CCD 096).
+! line Isolated via simultaneous 2D empirical PSF fit 2.77 arcsec from an r=17.8 star.
+! line Single-visit 2019 night independently confirmed by blind 2011-2015 PS1 r+i stack.
+! line Observer block omitted pending MPC SARC guidance on observer credits and prog code.
+trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
+CKB0801|CCD|T09|2019-01-06T07:12:45.685Z|107.6742128|+23.5404149|0.032|0.032|Gaia3|1.561|1.15|380|28

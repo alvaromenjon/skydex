@@ -1,0 +1,28 @@
+# version=2022
+# observatory
+! mpcCode 568
+! name Maunakea - CFHT MegaPrime
+# submitter
+! name A. Menjon
+# measurers
+! name A. Menjon
+# telescope
+! design Prime Focus
+! aperture 3.6
+! detector CCD
+! pixelScale 0.187
+# software
+! astrometry Native-pixel 2D empirical-PSF MLE on CFHT Elixir frames tied to Gaia DR3 quadratic plates
+! photometry Aperture-corrected Elixir AB mags tabulated in positions_unified.csv pending SARC guidance
+# comment
+! line Archival CFHT 3.6-m MegaPrime Elixir single visits (RUNID 10AC11, PI H. Hoekstra).
+! line 2009-12-13 (2 r + 2 g) and 2010-01-09 UTC (1 g + 1 r; 1159036p/38p in CCD row gap).
+! line FITS OBSERVER is QSO Team. Observer block and MPC prog code omitted pending SARC guidance.
+! line Open-shutter midpoint from MJDATE plus half of EXPTIME (verified vs DATE-OBS and UTC-OBS).
+trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
+CKB0801|CCD|568|2009-12-13T10:15:34.214Z|97.9840020|+24.8116469|0.026|0.026|Gaia3|1.280|0.61|120.1|114
+CKB0801|CCD|568|2009-12-13T10:18:28.308Z|97.9839760|+24.8116582|0.024|0.024|Gaia3|1.273|0.58|120.11|203
+CKB0801|CCD|568|2009-12-13T10:22:43.447Z|97.9839152|+24.8116470|0.036|0.035|Gaia3|1.100|0.65|120.11|77
+CKB0801|CCD|568|2009-12-13T10:25:35.239Z|97.9838724|+24.8116479|0.033|0.033|Gaia3|1.189|0.65|120.12|86
+CKB0801|CCD|568|2010-01-09T11:44:38.656Z|97.4497684|+24.8341950|0.024|0.023|Gaia3|1.256|0.53|120.15|36
+CKB0801|CCD|568|2010-01-09T11:51:45.134Z|97.4496618|+24.8341922|0.019|0.019|Gaia3|1.411|0.47|120.11|118
