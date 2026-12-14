@@ -1,0 +1,25 @@
+# version=2022
+# observatory
+! mpcCode W84
+! name Cerro Tololo Inter-American Observatory - DECam
+# submitter
+! name A. Menjon
+# measurers
+! name A. Menjon
+# telescope
+! design Prime Focus
+! aperture 4.0
+! detector CCD
+! pixelScale 0.263
+# software
+! astrometry Empirical 2D PSF fit on NOIRLab InstCal pixels tied to Gaia DR3
+! photometry PS1-calibrated DECam i magnitudes supplied separately for review
+# comment
+! line Archival CTIO 4-m DECam InstCal single visits (PROPID 2019B-0323, PI A. Zenteno).
+! line 2019-12-09 (EXPNUM 915747, CCD N14, OBSERVER Alfredo Zenteno; 6.5 px from edge mask).
+! line 2019-12-10 (EXPNUM 916042, CCD S13, OBSERVER Agustin Diaz, Zenteno; open interior).
+! line Two consecutive nights (23.95 h, 54.78 arcsec motion), one 200 s i exposure per night.
+! line Observer block omitted pending MPC SARC guidance on observer credits and prog code.
+trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
+CKB0801|CCD|W84|2019-12-09T07:06:25.041Z|109.3057328|+23.2952539|0.070|0.070|Gaia3|0.954|1.01|200|14
+CKB0801|CCD|W84|2019-12-10T07:03:09.015Z|109.2893103|+23.2972588|0.080|0.080|Gaia3|0.888|1.00|200|24
