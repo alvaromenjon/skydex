@@ -19,7 +19,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import least_squares
 
-# IAU/DE440 exact GM constants in AU^3 / day^2 (au = 149597870.7 km, day = 86400 s)
+# Adopted GM constants in AU^3 / day^2 (au = 149597870.7 km, day = 86400 s)
 GM_DE440 = {
     "sun": 2.959122082855911e-4,
     "mercury": 4.912547451450812e-11,
@@ -37,7 +37,7 @@ GM_SSB = sum(GM_DE440.values())
 C_AUD = 173.1446326846693  # Speed of light in AU / day
 EPS_J2000 = math.radians(23.43929111111111)  # IAU J2000 mean obliquity
 
-# Official MPC observatory geodetic coordinates
+# Adopted observatory coordinates
 OBS_LOCS = {
     "W84": EarthLocation.from_geodetic(-70.80652 * u.deg, -30.16966 * u.deg, 2207.0 * u.m),   # CTIO DECam
     "309": EarthLocation.from_geodetic(-70.40417 * u.deg, -24.62722 * u.deg, 2635.0 * u.m),   # ESO Paranal VISTA
@@ -187,7 +187,8 @@ def state_to_kepler(rb: np.ndarray, vb: np.ndarray, t_jd_tdb: float) -> dict:
         out[tag] = {
             "a": a, "e": e, "q": a * (1.0 - e), "Q": a * (1.0 + e),
             "i": inc, "Om": Om, "om": om, "M": M, "nu": nu,
-            "r_au": rm, "P_yr": a ** 1.5 if a > 0 else float("nan"), "bound": bool(energy < 0 and a > 0),
+            "r_au": rm, "P_yr": (2.0 * math.pi * math.sqrt(a**3 / mu) / 365.25
+                                     if a > 0 else float("nan")), "bound": bool(energy < 0 and a > 0),
         }
     return out
 
@@ -209,7 +210,7 @@ def fit_8planet_de440(
     sdec = np.array([o["rms_dec"] for o in obs_sorted], dtype=np.float64)
     ob = np.array([obs_bary_pos_de440(o["jd_utc"], o["obs_code"]) for o in obs_sorted], dtype=np.float64)
 
-    # Anchor initial guess on the late-season (2020) observations near the reference epoch
+    # Anchor the initial guess near the reference epoch.
     t0_tdb = float(t0_tdb_fixed if t0_tdb_fixed is not None else np.median(jds_tdb))
     t0_utc = float(Time(t0_tdb, format="jd", scale="tdb").utc.jd)
     ob_ref = obs_bary_pos_de440(t0_utc, ref_site)

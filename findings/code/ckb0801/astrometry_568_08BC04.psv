@@ -12,11 +12,11 @@
 ! detector CCD
 ! pixelScale 0.187
 # software
-! astrometry Native-pixel 2D empirical-PSF MLE on CFHT Elixir frames tied to Gaia DR3 quadratic plates
-! photometry Aperture-corrected Elixir AB mags tabulated in positions_unified.csv pending SARC guidance
+! astrometry Gaussian fit with stellar PSF width on Elixir pixels, quadratic Gaia DR3 plate
+! photometry Elixir AB magnitudes supplied separately for review
 # comment
 ! line Archival CFHT 3.6-m MegaPrime Elixir single visits (RUNID 08BC04, PI H. Hoekstra).
-! line 2008-11-02 UTC: 4 g.MP9401 + 4 r.MP9601 (120.1 s) over 23.2 min; 0.56 arcsec W motion.
+! line 2008-11-02 UTC: 4 g.MP9401 + 4 r.MP9601 (120.1 s) over 23.2 min; 0.56 arcsec total motion.
 ! line FITS OBSERVER is QSO Team. Observer block and MPC prog code omitted pending SARC guidance.
 ! line Open-shutter midpoint from MJDATE plus half of EXPTIME (verified vs DATE-OBS and UTC-OBS).
 trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars

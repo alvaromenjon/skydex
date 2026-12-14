@@ -12,8 +12,8 @@
 ! detector CCD
 ! pixelScale 0.187
 # software
-! astrometry Native-pixel 2D empirical-PSF MLE on CFHT Elixir frames tied to Gaia DR3 quadratic plates
-! photometry Aperture-corrected Elixir AB mags tabulated in positions_unified.csv pending SARC guidance
+! astrometry Gaussian fit with stellar PSF width on Elixir pixels, quadratic Gaia DR3 plate
+! photometry Elixir AB magnitudes supplied separately for review
 # comment
 ! line Archival CFHT 3.6-m MegaPrime Elixir single visits (RUNID 10AC11, PI H. Hoekstra).
 ! line 2009-12-13 (2 r + 2 g) and 2010-01-09 UTC (1 g + 1 r; 1159036p/38p in CCD row gap).

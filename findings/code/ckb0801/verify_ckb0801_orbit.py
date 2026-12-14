@@ -9,7 +9,7 @@ Reads the four validated ADES 2022 single-exposure PSV files:
 
 Refits the primary 17-position three-opposition (10.18-year) orbit, runs a uniform
 0.08" weighting check, evaluates all five omitted-night / omitted-opposition
-retrospective tests (including the 9.0-year blind CFHT-only forward prediction to
+retrospective tests (including the 9.0-year CFHT-only forward prediction to
 6 January 2019 and the CFHT-only 2008 intranight motion check), computes formal
 1-sigma barycentric and heliocentric elements plus winter 2026-2027 opposition
 ephemerides (Rubin X05 & CFHT 568), and writes `results_ckb0801_orbit.json`.
@@ -143,6 +143,10 @@ def predict_with_ellipse(fit: dict, utc_iso: str, site: str, ephem: DE440Ephemer
 
 
 def eval_withheld(fit: dict, withheld: list[dict], ephem: DE440EphemerisTable) -> dict:
+    """The historical along_track and perp keys refer to the prediction ellipse
+    axes, not the instantaneous direction of motion. The denominator for each
+    ratio is the formal prediction error alone, excluding measurement noise.
+    """
     jds_tdb = np.array([o["jd_tdb"] for o in withheld], dtype=np.float64)
     ob = np.array([obs_bary_pos_de440(o["jd_utc"], o["obs_code"]) for o in withheld], dtype=np.float64)
     rp, dp, _ = predict_obs_8planet(fit["rb0"], fit["vb0"], fit["epoch_jd_tdb"], jds_tdb, ob, ephem)

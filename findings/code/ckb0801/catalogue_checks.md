@@ -6,15 +6,15 @@ No compatible identification emerged from the records examined. The searches bel
 
 ## Solar System catalogues
 
-All screens below used the published 17-position three-opposition (2008–2019, 10.18-year) DE440s state vector and observation epochs (16 CFHT MegaPrime `568` visits + 1 Subaru HSC `T09` visit).
+The MPCORB and SBDB screens compared approximate two-body catalogue predictions with the measured sky positions. They used DE440s observer positions but did not propagate the catalogue orbits with the full force model, transform their heliocentric origin to the barycenter or correct them for light time. Their angular distances are screening estimates. The ITF and SkyDex PSV comparisons used the 17-position orbit and a geocentric DE440s ephemeris.
 
 | Snapshot | Comparison | Result |
 | --- | --- | --- |
-| MPCORB · 1,599,111 elliptic orbits | Maximum separation over six visits spanning all three oppositions (`2008-11-02` start/end, `2009-11-14`, `2009-12-13`, `2010-01-09`, `2019-01-06`) | The smallest maximum was 7,681″ (2.13°) for `2002 XE91` (separations 5,865″ to 7,681″) |
+| MPCORB · 1,599,111 elliptic orbits | A 3.5° per-coordinate prefilter on 13 December 2009, then maximum separation over six visits spanning all three oppositions (`2008-11-02` start/end, `2009-11-14`, `2009-12-13`, `2010-01-09`, `2019-01-06`) | The smallest maximum was 7,681″ (2.13°) for `2002 XE91` (separations 5,865″ to 7,681″) |
 | JPL SBDB distant objects · 10,018 with complete elliptic elements | Maximum separation over all 17 observation epochs (2008–2019) | The smallest maximum was 7,681″ (2.13°) for `2002 XE91` (min 5,865″). One incomplete/non-elliptic entry was skipped |
 | MPC Isolated Tracklet File · 8,960,910 lines (8,912,736 in 2000–2026) | Geocentric DE440s spline propagation from 2000 through 2026 across RA 05h–08h (766,061 lines) | None within 30″ or 60″. Closest tracklet was `P10KXkV` (fast Pan-STARRS1 mover at `F51`, 2019-01-03, `w = 21.6–22.0`) at 207.1″ |
 
-Local SHA-256 digests for the MPCORB and ITF snapshots, respectively:
+The archived files used here predate the 14 December check. The following SHA-256 digests identify the MPCORB and ITF snapshots, respectively.
 
 ```text
 e90f4b0769b849b9cdb1f3f35d482f48e5ba3683a7fc1ab6e7cf9b19666ed789
@@ -23,8 +23,8 @@ e7ec6b356dbb367d2928780950c0451283aa9c7c6a3f332620103f6bd3e5a3e2
 
 ## SkyDex comparisons
 
-- **Finding checker.** Checked against 998 existing entries in SkyDex revision `4c142322` (identifiers and sky-cone overlap: CLEAR). Live `check_finding.py` external checks on 14 December 2026 returned CLEAR for SIMBAD, AAVSO VSX, ALeRCE/ZTF, and NASA Exoplanet Archive, and for IMCCE SkyBoT at the discovery epoch (MJD 54772.60281) the closest known Solar System body was main-belt asteroid `2019 GP127` at 179.4″ (NED and Gaia TAP returned `UNAVAILABLE` in that run; dedicated Gaia DR3 field queries separately confirmed zero Gaia DR3 counterpart at all 17 measured epochs).
+- **Finding checker.** The checker at `4c142322` found no duplicate among 998 existing findings. External results on 14 December 2026 were clear for SIMBAD, AAVSO VSX, ALeRCE/ZTF and the NASA Exoplanet Archive. SkyBoT returned `MATCH_FOUND` in the search cone. The nearest body, main-belt asteroid `2019 GP127`, was 179.4″ away at the first CFHT epoch. NED and the automated Gaia queries were unavailable. Separate Gaia DR3 samples were used to calibrate the measured images.
 - **Other PSV files.** All 186 PSV files (6,207 time-tagged rows) in `findings/code/` at revision `4c142322` were compared against CKB0801's locked 10.18-year geocentric DE440s ephemeris at each observation UTC. The closest separation was 3.02° for `GCT0004` on 2 March 2019.
-- **GCT catalogue (457 orbits).** For each of the 457 orbits in `findings/code/gct-archive-407-tnos/catalog.csv`, we projected the full orbital ellipse from the observing sites (`568` and `T09`) using DE440s across all 17 epochs (2008–2019), allowing orbital phase to vary independently at each epoch. The smallest maximum angular gap over the 17 exposures was 0.248° for `GCT0548`, whose listed elements (`a = 43.63 AU`, `e = 0.096`, `q = 39.42 AU`, `i = 2.17°`) differ substantially from CKB0801 (`a = 45.31 AU`, `e = 0.076`, `q = 41.87 AU`, `i = 3.24°`). This is a geometric comparison using rounded elements without uncertainties.
+- **GCT catalogue (457 orbits).** Using the barycentric elements in `findings/code/gct-archive-407-tnos/catalog.csv` at `4c142322`, we allowed the orbital phase to vary independently at each of the 17 epochs. At each epoch we projected each ellipse from the observing site and minimized angular separation, then ranked orbits by the largest of the 17 minima. A 0.5° eccentric-anomaly grid gave 0.248° for `GCT0548`. Refining around each grid minimum gave **0.151°** for the same object. Its rounded elements (a = 43.626 AU, e = 0.0964, i = 2.167°) differ from the fitted elements of CKB0801. This geometric comparison lacks orbital uncertainties, epochs and phase constraints.
 
 The public verifier reproduces the three-opposition orbit from the four published PSV files. The catalogue screens are separate checks against dated offline snapshots.
