@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Reproduce the 20-position CKB0801 solution and historical subset tests.
+"""Reproduce the 26-position CKB0801 solution and historical subset tests.
 
-Read six ADES 2022 files, fit a topocentric Sun + eight-planet orbit,
+Read nine ADES 2022 files, fit a topocentric Sun + eight-planet orbit,
 evaluate omitted data, and write results_ckb0801_orbit.json.
 """
 from __future__ import annotations
@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from astropy.coordinates import SkyCoord
 from astropy.time import Time
 from astropy.utils import iers
 
@@ -165,6 +166,8 @@ def eval_withheld(fit: dict, withheld: list[dict], ephem: DE440EphemerisTable) -
 
     out = {
         "n_withheld": len(withheld),
+        "utc": [o["obsTime"] for o in withheld],
+        "separations_arcsec": seps,
         "rms_arcsec": float(math.sqrt(np.mean(np.square(seps)))),
         "max_arcsec": float(np.max(seps)),
         "mean_dE_arcsec": de_m,
@@ -190,13 +193,11 @@ def eval_withheld(fit: dict, withheld: list[dict], ephem: DE440EphemerisTable) -
         out["combined_covariance_en_arcsec2"] = C.tolist()
         out["mahalanobis_distance_2d"] = float(np.sqrt(r @ np.linalg.solve(C, r)))
     if len(withheld) >= 2:
-        cosd = math.cos(math.radians(withheld[0]["dec_deg"]))
-        meas_dra = ((withheld[-1]["ra_deg"] - withheld[0]["ra_deg"] + 180.0) % 360.0 - 180.0) * cosd * 3600.0
-        meas_ddec = (withheld[-1]["dec_deg"] - withheld[0]["dec_deg"]) * 3600.0
-        pred_dra = ((float(rp[-1]) - float(rp[0]) + 180.0) % 360.0 - 180.0) * cosd * 3600.0
-        pred_ddec = (float(dp[-1]) - float(dp[0])) * 3600.0
-        out["measured_span_motion_arcsec"] = float(math.hypot(meas_dra, meas_ddec))
-        out["predicted_span_motion_arcsec"] = float(math.hypot(pred_dra, pred_ddec))
+        # Great-circle spans matter over the 17 days between the 2021 nights.
+        xy = SkyCoord([o["ra_deg"] for o in withheld], [o["dec_deg"] for o in withheld], unit="deg")
+        pq = SkyCoord(rp, dp, unit="deg")
+        out["measured_span_motion_arcsec"] = float(xy[0].separation(xy[-1]).arcsec)
+        out["predicted_span_motion_arcsec"] = float(pq[0].separation(pq[-1]).arcsec)
         out["span_minutes"] = float((withheld[-1]["jd_utc"] - withheld[0]["jd_utc"]) * 1440.0)
     return out
 
@@ -208,6 +209,7 @@ def summarize_fit(name: str, fit: dict, obs: list[dict]) -> dict:
     return {
         "name": name,
         "n_obs": len(obs),
+        "n_nights": len({o["night"] for o in obs}),
         "span_days": float(max(o["jd_utc"] for o in obs) - min(o["jd_utc"] for o in obs)),
         "epoch_jd_tdb": fit["epoch_jd_tdb"],
         "chi2": fit["chi2"],
@@ -230,12 +232,17 @@ def summarize_fit(name: str, fit: dict, obs: list[dict]) -> dict:
 
 
 def main():
+    if iers.IERS_Auto.open()["MJD"][-1].value < Time("2027-03-16").mjd:
+        raise RuntimeError("Update astropy-iers-data for the X05 planning dates (see requirements.txt).")
     psv_names = [
         "astrometry_568_08BC04.psv",
         "astrometry_568_09BC09.psv",
         "astrometry_568_10AC11.psv",
         "astrometry_T09_o18227.psv",
+        "astrometry_W84_2018B-0122.psv",
         "astrometry_W84_2019B-0323.psv",
+        "astrometry_W84_2020A-0399.psv",
+        "astrometry_W84_2020B-0241.psv",
         "astrometry_W84_2021A-0149.psv",
     ]
     obs_all = []
@@ -251,9 +258,16 @@ def main():
     obs_decam = [o for o in obs_all if o["obs_code"] == "W84"]
     obs_17 = [o for o in obs_all if o["obs_code"] in ("568", "T09")]
     dec = [o for o in obs_decam if o["night"].startswith("2019-12")]
-    feb = [o for o in obs_decam if o["night"] == "2021-02-07"]
-    assert [len(x) for x in (obs_cfht, obs_sub, dec, feb)] == [16, 1, 2, 1]
-    assert len(obs_all) == len({o["obsTime"] for o in obs_all}) == 20
+    jan20 = [o for o in obs_decam if o["night"] == "2020-01-04"]
+    march = [o for o in obs_decam if o["night"].startswith("2020-03")]
+    jan21 = [o for o in obs_decam if o["night"] == "2021-01-21"]
+    pair = [o for o in obs_decam if o["night"] == "2021-02-07"]
+    assert [len(x) for x in (obs_cfht, obs_sub, dec, jan20, march, jan21, pair)] == [16, 1, 2, 1, 3, 1, 2]
+    assert len(obs_all) == len({o["obsTime"] for o in obs_all}) == 26
+    assert len({o["night"] for o in obs_all}) == 12
+    assert pair[0]["obsTime"] == "2021-02-07T02:39:04.787Z"
+    feb = pair[:1]  # 964158, the only 2021 observation in the original 20
+    winter21 = jan21 + pair
 
     print(
         f"Loaded {len(obs_all)} observations "
@@ -264,9 +278,9 @@ def main():
 
     t0_ref = float(np.median([o["jd_tdb"] for o in obs_all if o["night"] == "2009-12-13"]))
 
-    # Primary 20-position five-opposition fit
+    # Primary five-opposition fit. The March 14 uncertainty is already in the PSV.
     fit_primary = fit_8planet_de440(obs_all, ephem, d_init=48.7, vr_init_aud=0.0, t0_tdb_fixed=t0_ref, ref_site="568")
-    prim_sum = summarize_fit("five_opp_20_primary", fit_primary, obs_all)
+    prim_sum = summarize_fit("five_opp_26_primary", fit_primary, obs_all)
 
     # Full-fit predicted 2008-11-02 23.2-min displacement
     opp1 = [o for o in obs_all if o["night"] == "2008-11-02"]
@@ -280,10 +294,10 @@ def main():
     )
     prim_sum["full_fit_2008_11_02_shift_arcsec"] = float(full_2008_shift)
 
-    # Uniform 0.08" weighting check across all 20 positions
+    # Uniform 0.08" weighting check across all positions
     obs_flat = [{**o, "rms_ra": 0.08, "rms_dec": 0.08} for o in obs_all]
     fit_flat = fit_8planet_de440(obs_flat, ephem, d_init=48.7, vr_init_aud=0.0, t0_tdb_fixed=t0_ref, ref_site="568")
-    flat_sum = summarize_fit("five_opp_20_flat_0p08", fit_flat, obs_flat)
+    flat_sum = summarize_fit("five_opp_26_flat_0p08", fit_flat, obs_flat)
 
     # Historical 17-position three-opposition fit (CFHT + Subaru; also used by check_ps1_stack.py)
     fit_17 = fit_8planet_de440(obs_17, ephem, d_init=48.7, vr_init_aud=0.0, t0_tdb_fixed=t0_ref, ref_site="568")
@@ -298,8 +312,12 @@ def main():
 
     train19 = obs_17 + dec
     fit_19 = refit(train19)
-    weak = obs_17 + dec + [dict(feb[0], rms_ra=0.20, rms_dec=0.20)]
-    fit_weak = refit(weak)
+    train20 = train19 + feb
+    fit_20 = refit(train20)
+    train23 = train19 + jan20 + winter21
+    fit_23 = refit(train23)
+    nominal = [dict(o, rms_ra=0.13, rms_dec=0.13) if o["night"] == "2020-03-14" else o for o in obs_all]
+    fit_nominal = refit(nominal)
     withheld_checks = {}
 
     def test(name, model, training, held):
@@ -308,16 +326,26 @@ def main():
         summary["withheld_evaluation"] = eval_withheld(model, held, ephem)
         withheld_checks[name] = summary
 
-    # Selection was guided by the 17-position solution. None of the fits
-    # predicting February here includes the February centroid.
-    test("omit_2021_02_decam", fit_19, train19, feb)
+    # Keep historical subsets explicit. The January 2020 and March 2020
+    # measurements came from a targeted search using the original 20.
+    test("historical_19_predict_964158", fit_19, train19, feb)
+    test("historical_19_predict_2021", fit_19, train19, winter21)
+    test("historical_19_predict_feb_pair", fit_19, train19, pair)
+    test("historical_20_predict_2020", fit_20, train20, jan20 + march)
+    test("historical_20_predict_march_ri", fit_20, train20, march[:2])
+    test("historical_20_predict_march_rr", fit_20, train20, march[::2])
+    test("historical_20_predict_march_17", fit_20, train20, march[1:])
+    test("omit_march_2020", fit_23, train23, march)
+    for key, held in [("omit_2019_20_opposition", dec + jan20 + march),
+                      ("omit_2021_opposition", winter21), ("omit_2019_12_decam", dec)]:
+        training = [o for o in obs_all if o not in held]
+        test(key, refit(training), training, held)
     test("historical_17_predict_2021_02", fit_17, obs_17, feb)
     test("historical_17_predict_2019_12", fit_17, obs_17, dec)
     fit_18 = refit(obs_cfht + dec)
     test("historical_18_predict_2019_01", fit_18, obs_cfht + dec, obs_sub)
     test("historical_18_predict_2021_02", fit_18, obs_cfht + dec, feb)
     test("omit_2019_01_06_subaru", refit(obs_cfht + obs_decam), obs_cfht + obs_decam, obs_sub)
-    test("omit_2019_12_decam", refit(obs_17 + feb), obs_17 + feb, dec)
     cf = obs_cfht + feb
     fit_cf = refit(cf)
     test("cfht_feb_predict_2019_01", fit_cf, cf, obs_sub)
@@ -326,16 +354,12 @@ def main():
     test("cfht_only_16_predict_2019_12_decam", fit_16, obs_cfht, dec)
     test("cfht_only_16_predict_2021_02", fit_16, obs_cfht, feb)
 
-    # 4. Omitting each individual CFHT or December DECam night from the 20-pos fit
-    for nt in ["2008-11-02", "2009-11-14", "2009-12-13", "2010-01-09", "2019-12-09", "2019-12-10"]:
+    # Each individual night, excluding Subaru which was tested above.
+    for nt in sorted({o["night"] for o in obs_cfht + obs_decam}):
         key = "omit_" + nt.replace("-", "_")
         tr = [o for o in obs_all if o["night"] != nt]
         hd = [o for o in obs_all if o["night"] == nt]
-        t_tr = float(np.median([o["jd_tdb"] for o in tr if o["obs_code"] == "568"]))
-        ftr = fit_8planet_de440(tr, ephem, d_init=48.7, vr_init_aud=0.0, t0_tdb_fixed=t_tr, ref_site="568")
-        s = summarize_fit(key, ftr, tr)
-        s["withheld_evaluation"] = eval_withheld(ftr, hd, ephem)
-        withheld_checks[key] = s
+        test(key, refit(tr), tr, hd)
 
     # 5. Pure 2009-2010 CFHT-only (8 obs) predicting 2008-11-02
     tr_0910 = [o for o in obs_all if o["night"] in ("2009-11-14", "2009-12-13", "2010-01-09")]
@@ -350,13 +374,15 @@ def main():
         "cfht_568_2027_01_10": predict_with_ellipse(fit_primary, "2027-01-10T10:00:00Z", "568", ephem),
         "rubin_X05_2026_12_28": predict_with_ellipse(fit_primary, "2026-12-28T06:00:00Z", "X05", ephem),
         "four_opp_19_rubin_X05_2027_01_10": predict_with_ellipse(fit_19, "2027-01-10T06:00:00Z", "X05", ephem),
-        "weak_feb_rubin_X05_2027_01_10": predict_with_ellipse(fit_weak, "2027-01-10T06:00:00Z", "X05", ephem),
+        "historical_20_rubin_X05_2027_01_10": predict_with_ellipse(fit_20, "2027-01-10T06:00:00Z", "X05", ephem),
+        "no_march_23_rubin_X05_2027_01_10": predict_with_ellipse(fit_23, "2027-01-10T06:00:00Z", "X05", ephem),
+        "nominal_26_rubin_X05_2027_01_10": predict_with_ellipse(fit_nominal, "2027-01-10T06:00:00Z", "X05", ephem),
         "flat_rubin_X05_2027_01_10": predict_with_ellipse(fit_flat, "2027-01-10T06:00:00Z", "X05", ephem),
         "three_opp_17_rubin_X05_2027_01_10": predict_with_ellipse(fit_17, "2027-01-10T06:00:00Z", "X05", ephem),
         "cfht_only_16_rubin_X05_2027_01_10": predict_with_ellipse(fit_16, "2027-01-10T06:00:00Z", "X05", ephem),
     }
 
-    # Per-observation residuals table (all 20 rows)
+    # Per-observation residuals table, in chronological order
     residuals = []
     for o, dra, ddec in zip(obs_all, fit_primary["omc_ra_as"], fit_primary["omc_dec_as"]):
         residuals.append({
@@ -376,9 +402,11 @@ def main():
         "candidate": "CKB0801",
         "ephemeris": "JPL DE440s (Sun + 8 planets, DOP853 rtol=1e-12)",
         "input_files_sha256": input_hashes,
-        "five_opp_20_primary": prim_sum,
-        "five_opp_20_flat_0p08": flat_sum,
-        "five_opp_20_feb_0p20": summarize_fit("five_opp_20_feb_0p20", fit_weak, weak),
+        "five_opp_26_primary": prim_sum,
+        "five_opp_26_flat_0p08": flat_sum,
+        "five_opp_26_march14_0p13": summarize_fit("five_opp_26_march14_0p13", fit_nominal, nominal),
+        "five_opp_23_no_march": summarize_fit("five_opp_23_no_march", fit_23, train23),
+        "five_opp_20_primary": summarize_fit("five_opp_20_primary", fit_20, train20),
         "four_opp_19_primary": summarize_fit("four_opp_19_primary", fit_19, train19),
         "three_opp_17_primary": sum_17,
         "withheld_checks": withheld_checks,
@@ -391,7 +419,7 @@ def main():
     b = prim_sum["barycentric_elements"]
     bs = prim_sum["barycentric_1sigma"]
     print(
-        f"Primary 20-pos fit ({prim_sum['span_days']:.2f} d = {prim_sum['span_days']/365.25:.2f} yr): "
+        f"Primary 26-pos fit ({prim_sum['span_days']:.2f} d = {prim_sum['span_days']/365.25:.2f} yr): "
         f"2D RMS = {prim_sum['rms_2d_arcsec']:.4f}\" (max {prim_sum['max_2d_arcsec']:.4f}\"), "
         f"chi2/dof = {prim_sum['chi2']:.2f}/{prim_sum['dof']} ({prim_sum['red_chi2']:.4f})"
     )
@@ -416,7 +444,6 @@ def main():
     # Rebuild the observing table from this same state and covariance.
     import csv
     from datetime import date, timedelta
-    from astropy.coordinates import SkyCoord
     first = date(2026, 11, 15)
     days = {first + timedelta(days=k) for k in range(0, 121, 5)}
     days.add(date(2027, 1, 10))

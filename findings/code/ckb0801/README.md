@@ -1,73 +1,81 @@
 # Verifying CKB0801
 
-Twenty single-exposure positions on eight nights span **five oppositions and 12.26 years**. The first CFHT position is at Galactic l = 188.34°, b = +6.66°. The three DECam images were located with the earlier CFHT and Subaru orbit. The December pair measures motion between nights. February supplies a single position. Pan-STARRS1 (PS1) contributes no astrometry to the orbit.
+**26 single-exposure measurements on 12 nights span five oppositions and 12.26 years.** The primary solution uses 16 CFHT, one Subaru and nine DECam positions. A second fit removes all three March 2020 positions to test how much they affect the orbit. Both fits include the two new 2021 measurements. The original 20-position solution remains available for comparison.
 
 ## Reproduce the orbit
 
-Use Python 3.11 or later and run these commands from the repository root in a separate copy. Astropy may fetch JPL DE440s. The verifier uses the packaged IERS table for Earth orientation, including predictions for the follow-up dates.
+Use Python 3.11 or later. Run the following from the repository root in a separate copy. Astropy may fetch JPL DE440s. The packaged IERS table must cover the end of the planning interval in March 2027.
 
 ```sh
 python3 -m pip install -r findings/code/ckb0801/requirements.txt
 python3 findings/code/ckb0801/verify_ckb0801_orbit.py
 ```
 
-The verifier writes [orbital results](results_ckb0801_orbit.json) and the [planning ephemeris](ephemeris_2026_2027.csv). It starts from the six ADES 2022 files below. The image checks and [catalogue comparisons](catalogue_checks.md) are separate. These are review drafts. Single-position nights, observer credit, program codes, block grouping and photometric reporting remain subject to SARC review.
+The [verifier](verify_ckb0801_orbit.py) reads nine ADES 2022 files and writes the [orbital results](results_ckb0801_orbit.json) and [planning ephemeris](ephemeris_2026_2027.csv). No image downloads are needed for this step. The image tests and [catalogue comparisons](catalogue_checks.md) are separate. These are review files. Before an MPC submission, confirm archival submitter verification, observer credits, program codes, block grouping, photometry and the treatment of single-position nights with the MPC.
 
-| Data set | UTC dates | Positions |
+| Program | UTC dates | Positions |
 |---|---|---:|
 | [CFHT 568, 08BC04](astrometry_568_08BC04.psv) | 2 Nov 2008 | 8 |
 | [CFHT 568, 09BC09](astrometry_568_09BC09.psv) | 14 Nov 2009 | 2 |
 | [CFHT 568, 10AC11](astrometry_568_10AC11.psv) | 13 Dec 2009 and 9 Jan 2010 | 4 + 2 |
 | [Subaru T09, o18227](astrometry_T09_o18227.psv) | 6 Jan 2019 | 1 |
-| [CTIO DECam W84, 2019B-0323](astrometry_W84_2019B-0323.psv) | 9 and 10 Dec 2019 | 1 + 1 |
-| [CTIO DECam W84, 2021A-0149](astrometry_W84_2021A-0149.psv) | 7 Feb 2021 | 1 |
+| [DECam W84, 2019B-0323](astrometry_W84_2019B-0323.psv) | 9 and 10 Dec 2019 | 1 + 1 |
+| [DECam W84, 2018B-0122](astrometry_W84_2018B-0122.psv) | 4 Jan 2020 | 1 |
+| [DECam W84, 2020A-0399](astrometry_W84_2020A-0399.psv) | 14 and 17 Mar 2020 | 1 + 2 |
+| [DECam W84, 2020B-0241](astrometry_W84_2020B-0241.psv) | 21 Jan 2021 | 1 |
+| [DECam W84, 2021A-0149](astrometry_W84_2021A-0149.psv) | 7 Feb 2021 | 2 |
 
 ### Orbit and sensitivity
 
-The [integrator](orbit_de440_8planet.py) uses the Sun and eight planets with JPL DE440s, observatory positions and iterative light-time correction. The 20-position arc is 4,479.51 days. The two-dimensional RMS is **0.0614″** (0.0331″ east, 0.0517″ north). The largest residual is 0.1320″. The fit gives χ² = **30.48 for 34 degrees of freedom** (reduced χ² = 0.897).
+The [integrator](orbit_de440_8planet.py) uses the Sun and eight planets with JPL DE440s, observatory positions and iterative light-time correction. The 4,479.51-day fit gives **0.0808″** two-dimensional RMS (0.0473″ east, 0.0655″ north) and 0.1590″ maximum residual. The primary χ² is **36.96 for 46 degrees of freedom** (reduced χ² = 0.804).
 
 | Barycentric element | Value and formal 1σ |
 |---|---|
-| Semimajor axis | 45.31112 ± 0.00089 AU |
-| Eccentricity | 0.076007 ± 0.000016 |
-| Perihelion | 41.8672 ± 0.0015 AU |
-| Aphelion | 48.75509 ± 0.00025 AU |
-| Inclination | 3.24264° ± 0.00004° |
-| Osculating period | 304.807 ± 0.009 Julian years |
+| Semimajor axis | 45.31159 ± 0.00084 AU |
+| Eccentricity | 0.075998 ± 0.000015 |
+| Perihelion | 41.8680 ± 0.0014 AU |
+| Aphelion | 48.75517 ± 0.00024 AU |
+| Inclination | 3.24265° ± 0.00003° |
+| Osculating period | 304.811 ± 0.008 Julian years |
 
-The epoch is JD 2455178.650469 TDB in the J2000 ecliptic frame. The viewer uses heliocentric elements at the same epoch. The period is 2π√(a³/μ) divided by 365.25 for μ in AU³/day², using the same mass parameter as the corresponding elements. The low inclination and eccentricity are consistent with the classical belt region. No formal dynamical classification has been attempted.
+The epoch is JD 2455178.650469 TDB in the J2000 ecliptic frame. The viewer uses heliocentric elements at the same epoch. The period is 2π√(a³/μ) divided by 365.25 for μ in AU³/day², using the mass parameter for the corresponding frame. The low inclination and eccentricity are consistent with the classical belt region. Dynamical classification would require longer integrations.
 
-The formal covariance assumes a correct linkage and independent astrometric errors. The verifier retains the earlier 17- and 19-position states. The table shows how the result changes with the weights. The last column gives the formal major semiaxis on 10 January 2027 at 06:00 UTC from X05.
+**How much does March matter?** The 23-position comparison on ten nights retains 4 January 2020 and all three 2021 detections. Adding March changes the semimajor axis by +0.00018 AU. Giving 14 March its original weight or removing the night altogether changes the primary value by less than 0.00007 AU. In the equal-weight stress test the shift is larger, +0.00194 AU. All formal errors assume the linkage is correct and omit shared calibration errors, including those within a night. The last column is the formal major semiaxis on 10 January 2027 at 06:00 UTC from X05.
 
-| Astrometry and per-axis errors | a (AU) | 2D RMS | Forecast 1σ |
-|---|---:|---:|---:|
-| 19 through December 2019 | 45.31098 | 0.0591″ | 0.385″ |
-| 20 with February at 0.100″ | 45.31112 | 0.0614″ | 0.337″ |
-| 20 with February at 0.200″ | 45.31103 | 0.0622″ | 0.371″ |
-| 20 with uniform 0.080″ errors | 45.31191 | 0.0601″ | 0.490″ |
+| Fit | a (AU) | 2D RMS | χ² / dof | Forecast 1σ |
+|---|---:|---:|---:|---:|
+| Original 20 | 45.31112 | 0.0614″ | 30.48 / 34 | 0.337″ |
+| **23 without March 2020** | **45.31141 ± 0.00086** | **0.0737″** | **34.36 / 40** | **0.299″** |
+| 26 with 14 March at 0.130″ | 45.31166 | 0.0800″ | 37.65 / 46 | 0.296″ |
+| **26 primary, 14 March at 0.260″** | **45.31159 ± 0.00084** | **0.0808″** | **36.96 / 46** | **0.297″** |
+| 26 with uniform 0.080″ errors | 45.31353 | 0.0742″ | 22.39 / 46 | 0.396″ |
 
-### Tests with positions left out
+Use `five_opp_26_primary` for the viewer and forecast and `five_opp_23_no_march` for the comparison. The earlier keys `three_opp_17_primary`, `four_opp_19_primary` and `five_opp_20_primary` preserve the selection and comparison orbits. These subsets exclude later additions even when the new exposure is chronologically earlier.
 
-| Fit inputs | Withheld measurements | Radial separation or RMS |
+### Predictions with data withheld
+
+| Training data | Withheld measurements in UTC order | Separation or group RMS |
 |---|---|---:|
-| 16 CFHT + Subaru | December 2019 pair | 0.0608″ |
-| 16 CFHT + Subaru | February 2021 | 0.1192″ |
-| 16 CFHT + Subaru + December pair | February 2021 | **0.1097″** |
-| 16 CFHT + December pair | February 2021 | 0.1044″ |
+| 16 CFHT + Subaru | December 2019 pair | 0.0608″ RMS |
+| 16 CFHT + Subaru | 7 Feb 2021, 89 s | 0.1192″ |
+| Same 17 + December pair | 21 Jan, 7 Feb 2021 (89 s, 61 s) | 0.177″, 0.110″, 0.204″ |
+| Original 20 | 4 Jan, 14 Mar and 17 Mar 2020 (i, r) | 0.067″, 0.153″, 0.188″, 0.080″ |
+| 23 excluding March 2020 | 14 Mar r, 17 Mar i and r | **0.135″, 0.168″, 0.083″** |
+| 20 excluding Dec 2019–Mar 2020 | All six fourth-opposition exposures | 0.1034″ RMS, 0.158″ maximum |
+| 23 excluding 2021 | All three fifth-opposition exposures | 0.1490″ RMS |
 | 16 CFHT + December pair | Subaru | 0.0138″ |
-| 16 CFHT + all three DECam | Subaru | **0.0287″** |
-| 16 CFHT + Subaru + February | December pair | 0.0594″ |
-| 16 CFHT + February | Subaru, December pair evaluated separately | 0.0746″, 0.0969″ |
-| All except 2 November 2008 | 8 CFHT positions | 0.0825″ |
-| All except one later CFHT night | 14 Nov, 13 Dec, 9 Jan in turn | 0.0418″, 0.0329″, 0.0384″ |
+| 16 CFHT + all nine DECam | Subaru | **0.0405″** |
+| All except 14 Mar 2020 | 14 Mar r | 0.1282″ |
+| All except 2 Nov 2008 | Eight CFHT positions | 0.0830″ RMS |
+| All except each later CFHT night in turn | 14 Nov, 13 Dec, 9 Jan | 0.0342″, 0.0364″, 0.0540″ RMS |
 
-The original orbit guided the archive search and starting pixels. For each test the withheld astrometry is excluded from that fit. Over 23.95 h in December the 17-position orbit predicts a displacement of 54.760″. The measured displacement is 54.779″. The two individual residuals are 0.064″ and 0.058″. Selection and fitting share the same images, so the tests assess consistency conditional on that selection.
+The search was targeted. The original CFHT and Subaru solution guided field selection for the December and 2021 images. The 20-position solution located the additional 2020 images. Withholding data tests prediction conditional on that selection. It cannot establish a search-wide false-match probability. The JSON gives UTC times, east and north residuals and radial separations for every omitted group. The historical `along_track` and `perp` keys project onto the prediction ellipse axes at the middle exposure. Their ratios exclude measurement error. For single positions the Mahalanobis distance includes both measurement and prediction covariance.
 
-**February before fitting.** At the W84 midpoint the 19-position orbit predicts (109.28918977°, +23.23156916°) with formal semiaxes 0.0638″ × 0.0322″ at PA 101.2°. The measured minus predicted vector is (+0.0739″ east, +0.0811″ north). We add the measurement variance (0.100″)² to both diagonal entries of the prediction covariance in east and north. The resulting two-dimensional Mahalanobis distance is 1.01. This tests consistency under the error model. The chance coincidence rate remains unknown. The in-fit residual is 0.0942″. For historical compatibility, JSON keys `along_track` and `perp` project the mean vector onto prediction ellipse axes, with ratios that omit measurement error.
+Over 23.95 h in December the 17-position orbit predicts a displacement of 54.760″ and the measured span is 54.779″. For the original 89 s February exposure the 19-position prediction misses by (+0.0739″ east, +0.0811″ north), a combined two-dimensional Mahalanobis distance of 1.01. The in-fit residual for this exposure is now 0.0869″.
 
 ## How the positions were measured
 
-[positions_unified.csv](positions_unified.csv) lists exposure identifiers, timing, detector, file hash prefixes, plate diagnostics, 20-position residuals and per-frame photometry.
+[positions_unified.csv](positions_unified.csv) gives exposure identifiers, timing, detector, file hash prefixes, plate diagnostics, 26-position residuals and available photometry. Blank entries indicate unavailable or unadopted diagnostics. For the six new rows the detector-axis errors were projected onto east and north using the local plate Jacobian with diagonal input covariance. Their `edge_px` is the distance from the centroid to the outermost detector pixel center. Hash prefixes refer to the compressed detector extracts for the new 2020 data and the extracted science arrays for the new 2021 data. The astrometry in the PSV files is rounded to seven decimal places in degrees. The extra digits in the replay products are for numerical checks.
 
 **CFHT MegaPrime (568).** UTC midpoints use `MJDATE` plus half the shutter exposure. Each native Elixir image was measured with a Gaussian centroid at a width inferred from stars. A quadratic plate used 36–203 Gaia DR3 stars per CCD, propagated with proper motion. The leave-one-out RMS is 0.004″–0.016″ per axis and the systematic floor is 0.015″. The first-to-last motion on 2 November 2008 is 0.562″ (0.551″ west, 0.113″ south) in 23.21 minutes. The two displayed exposures are 14.18 minutes apart and differ by 0.422″. On 14 November 2009 exposures `1141462p` and `1141464p` missed the field. On 9 January 2010 the position fell in the gap between ccd25 and ccd34 for `1159036p` and `1159038p`.
 
@@ -89,9 +97,53 @@ The original orbit guided the archive search and starting pixels. For each test 
 | Using header zeropoint | 22.68 | 22.72 |
 | Aperture score at same sky position on opposite night | +1.69 | +0.33 |
 
-The opposite-night controls match filter and exposure time. The PS1 calibration matches `raMean`, `decMean`, `iMeanPSFMag` and `iMeanPSFMagErr` to the final plate samples and uses stellar four-to-eight-pixel aperture corrections. A 1 March 2019 stacked VR tile (2018B-0122, tile33) fell in a gap and was excluded.
+The opposite-night controls match filter and exposure time. The header and PS1 calibrations differ by 0.17–0.21 mag. The table gives measurement errors and this additional calibration uncertainty should be considered separately. The PS1 calibration matches `raMean`, `decMean`, `iMeanPSFMag` and `iMeanPSFMagErr` to the final plate samples and uses stellar four-to-eight-pixel aperture corrections. A 1 March 2019 stacked VR tile (2018B-0122, tile33) fell in a gap and was excluded.
 
-### DECam on 7 February 2021
+### Six additional DECam positions
+
+[View all six exposures, comparison fields and differences](../../assets/ckb0801/ckb0801_decam_recoveries.webp). Each triplet is centered on the historical 20-position prediction. The image sequence uses 20″ fields with a display smoothing of 1.05 pixels. The comparison panels show 10.4″ fields after matching the two stellar profiles. All measurements use unsmoothed detector pixels.
+
+| Exposure / CCD | Filter and duration | Gaia stars | Fixed score | Fitted S/N | Same-filter control | Difference score | Adopted σ per axis |
+|---|---|---:|---:|---:|---|---:|---:|
+| 924445 / N20 | VR 150 s | 59 | 13.36 | 15.87 | 829119 / N20 | 13.16 | 0.080″ |
+| 942564 / S15 | r 83 s | 115 | 6.55 | 7.16 | 943673 / S12 | 6.76 | 0.260″ |
+| 943667 / S12 | i 124 s | 109 | 6.02 | 6.84 | 916042 / S15 | 4.76 | 0.120″ |
+| 943673 / S12 | r 82 s | 120 | 6.61 | 7.46 | 942564 / S15 | 5.00 | 0.120″ |
+| 958285 / N28 | i 135 s | 104 | 5.89 | 8.77 after subtraction | 915747 / N20 | 7.14 | 0.150″ |
+| 964159 / N16 | i 61 s | 90 | 6.69 | 7.49 | 958285 / N27 | 4.90 | 0.120″ |
+| 928882 / S13 | z 60 s | 74 | 4.75 | 5.32 | 942265 / S18 | 3.47 | Excluded |
+
+Fixed scores use the uncorrected science image and the 20-position predictions for 2020 or the 17-position predictions for 2021. The PSF fits allow free centroids and a planar background. For each same-filter comparison, the registered images were convolved with each other's stellar profiles, scaled using field stars and differenced at the 20-position prediction. The tabulated difference score uses a nine-pixel filter radius and the local scaled MAD. These diagnostics share pixels. They are correlated with each other and with the photometry.
+
+**4 January 2020.** The VR source falls about 22 pixels from the detector edge. The 42 flagged pixels of the 21 × 21 stamp lie outside the eight-pixel fit radius. The same sky in the 2 March 2019 VR exposure gives +0.79. In 240 injections the 68th percentile of radial centroid error was 0.063″.
+
+**14–17 March 2020.** A bright star 8.24″ from the 14 March prediction has a poor profile fit. Masking the side toward the star shifts the target by 0.066″. Subtracting stellar wings shifts it by 0.082″ with all comparison stars and up to 0.137″ with subsets. One subset gives S/N 3.82. The difference-image centroid moves about 0.18″ from the direct measurement. We use the direct fit with twice the initial uncertainty, giving one quarter of its original weight. On 17 March the nearby stars are about 5.2″ away, the largest tested shift is 0.063″, and the r source is 0.79 times the stellar width. The 68th-percentile radial errors in the injection tests are 0.158″, 0.128″ and 0.125″ for the three images in time order. Quiet patches do not capture every local stellar residual.
+
+Over 3.051 days, 14 March r to 17 March i gives 54.011″ measured and 54.056″ predicted. The r-to-r span is 54.280″ versus 54.180″. The two 17 March images are 638 s apart and give a 0.319″ displacement against 0.123″ predicted. The evidence for motion comes from the interval between nights.
+
+**21 January 2021.** Gaia DR3 869333030326251136 lies 4.01″ away. The direct fit gives S/N 6.23. Fitting the star's central six-pixel radius with a profile from 94 other stars and subtracting the wings shifts the target by 0.135″. The corrected fixed score is 7.37. The adopted fit has S/N 8.77. Profiles derived from disjoint halves give 8.90 and 8.67. Masking pixels near the star gives 8.12–8.55.
+
+Artificial sources at the same separation around 20 similar stars gave 159 usable trials out of 160. Subtracting stellar wings reduced the median outward bias from +0.095″ to −0.005″. The corrected 68th and 95th percentiles of radial error are 0.129″ and 0.506″, or 0.117″ and 0.212″ in 146 quieter trials. The long tail and shared pixels between trials limit the interpretation of the provisional 0.150″ error.
+
+**7 February 2021.** The 61 s exposure follows the 89 s exposure by 103.057 s between midpoints. The two centroids differ by 0.200″ compared with 0.067″ expected. They confirm a repeat image on another detector. They do not independently resolve motion. The 61 s fit shifts 0.107″ with a smaller fitting radius, its width is 1.26 times the local stellar value and its direct injection error at the 68th percentile is 0.112″. The 21 January to 7 February (61 s) displacement of 1,009.932″ agrees with the 19-position prediction of 1,009.963″. Even the uncorrected January centroid gives 1,009.827″.
+
+**Excluded measurements.** The single 2 February 2020 z signal weakens after subtraction. Its diagnostics are supplied for inspection and its coordinates enter no orbit. The 30 s g exposures on 14 and 17 March give fixed scores of 2.11 and 2.32. The 21 November 2006 SDSS scan gives a combined g, r, i, z score of 4.31 in a crowded field without resolved motion. None of these images adds an opposition.
+
+### Replay the additional pixels
+
+The [measurement records](decam_recoveries.json) list the NOIRLab URLs under `archive_urls` for the science image, quality mask and weights (`ooi`, `ood`, `oow`) of each exposure. Save each product under its `input_names` filename in a directory outside the repository. The archive URL ends with the original mosaic MD5. To test a single exposure, download only its three products. The last row of the table is optional.
+
+```sh
+python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --exposure 924445
+python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --injections
+python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --exposure 928882
+```
+
+The [pixel verifier](check_decam_recoveries.py) uses the fitting routines in [check_decam_2021.py](check_decam_2021.py). It verifies the complete mosaic MD5 or the SHA-256 of the saved primary plus compressed detector HDU for the 2020 extracts. It checks the exposure, detector, filter, UTC midpoint and the mask and weights within the fit. It remeasures the plate from the [selected Gaia DR3 stars](decam_gaia.csv) with proper motion and parallax at mid-exposure, constructs the empirical profile, fits the source and compares with the orbit input to 0.002″. The Gaia list fixes star selection for replay. The 2021 direct profiles include predicted trailing above 0.2 pixel. The corrected 21 January fit uses the local stellar profile after removing the neighbor.
+
+The replay also tests the effect of masking and subtracting the March neighbors. The optional injection run tests 240 direct-fit sources per exposure and repeats the January 2021 bias test with 160 placements around comparable stars. The measurement records also preserve the alternative stellar profiles, control identifiers, subtraction scores and filter and scale variations. These separate diagnostics use the same images and cannot be counted as independent detections. In particular, the 17 March r comparison for 14 March and its reciprocal reuse the same pair.
+
+### Original DECam exposure 964158 on 7 February 2021
 
 An 89 s i exposure (964158, 2021A-0149, S31, InstCal V5.1) began at 02:38:20.287 UTC. Its midpoint is **02:39:04.787 UTC**. The start plus half the exposure and the mean of the MJD endpoints agree within 0.02 ms. The calibrated centroid is **RA 109.2892121°, Dec +23.2315917°** at zero-based S31 (695.78, 3558.38), about 535 pixels from the boundary. All 6,561 local mask pixels are clear and their weights are finite and positive.
 
@@ -107,11 +159,11 @@ The plate uses 82 Gaia DR3 stars propagated with proper motion and parallax. The
 | Nine initial centroids on a 3 × 3 grid | Maximum change 0.00012″ or less |
 | Fixed filter using same columns / column sky subtraction | 9.54 / 9.11 |
 
-We injected 240 sources of the fitted brightness on local image patches using alternating half-sample PSFs. Patches containing excursions above six scaled MADs were excluded. The 68th and 95th percentiles of radial error were 0.086″ and 0.144″. The robust detector-axis scatters were 0.053″ and 0.047″. These tests use the same parent PSF sample and estimate centroid repeatability on relatively clear sky. They cannot establish a false-positive rate. We adopt **0.100″ per axis** to allow for the roughly 0.060″ fit error, the 0.059″ change with fitting radius, plate scatter and possible residual systematics. The sensitivity table doubles this error.
+We injected 240 sources of the fitted brightness on local image patches using alternating half-sample PSFs. Patches containing excursions above six scaled MADs were excluded. The 68th and 95th percentiles of radial error were 0.086″ and 0.144″. The robust detector-axis scatters were 0.053″ and 0.047″. These tests use the same parent PSF sample and estimate centroid repeatability on relatively clear sky. They cannot establish a false-positive rate. We adopt **0.100″ per axis** to allow for the roughly 0.060″ fit error, the 0.059″ change with fitting radius, plate scatter and possible residual systematics. The same-night pair can share astrometric systematics.
 
 With 77 local PS1 DR2 stars the eight-pixel aperture zeropoint is 30.146 (scaled MAD 0.038 mag). The four-pixel correction is −0.172 mag. The adopted **i = 22.53 ± 0.14 AB** includes a 0.05 mag allowance added in quadrature to the larger of the aperture, fixed-filter and injection noise estimates. Three- and five-pixel apertures give 22.51 and 22.71. The fitted PSF flux and the header-calibrated four-pixel aperture each give 22.46. No magnitude enters the orbit.
 
-### Controls at the February coordinates
+### Controls for exposure 964158
 
 The nearest PS1 DR2 stack entry is 4.16″ away. The scores below use local empirical PSFs, a planar background and scaled MADs. The comparison frames were registered using local PS1 stars. Approximate 5σ limits are based on those same stars. In particular the static i image has limited depth near the measured brightness. A faint or variable contaminant remains possible.
 
@@ -121,9 +173,9 @@ The nearest PS1 DR2 stack entry is 4.16″ away. The scores below use local empi
 | PS1 static r | −0.69 | r ≈ 23.17 |
 | 17 Mar 2020, DECam r, 77 s, S31, exposure 943677 | +0.48 | r ≈ 23.16 |
 
-The March 2020 frame also gives −0.43 at the February **detector pixel**, a different location on the sky. The [comparison figure](../../assets/ckb0801/ckb0801_5opp_checks.webp) pairs February with the static PS1 i stack. The viewer also shows the March 2020 control. Display panels are reprojected, smoothed with a Gaussian of σ = 1.05 pixels and scaled to their local backgrounds. Measurements use the native unsmoothed pixels.
+Exposure 943677 is a distinct 77 s control on S31, separate from the two March measurements on S12. The March 2020 frame also gives −0.43 at the February **detector pixel**, a different location on the sky. The [comparison figure](../../assets/ckb0801/ckb0801_5opp_checks.webp) pairs February with the static PS1 i stack. The viewer also shows the March 2020 control. These original display panels are reprojected, smoothed with a Gaussian of σ = 1.05 pixels and scaled to their local backgrounds. Measurements use the native unsmoothed pixels.
 
-### Replay the February pixels
+### Replay exposure 964158
 
 Use the original files below in one directory, preserving FITS names. NOIRLab links use archive MD5 identifiers. The measurements used the S31 portion of each product. The saved SHA-256 values in [february_2021.json](february_2021.json) refer to the local extracts. Full mosaics will have different hashes.
 
@@ -153,6 +205,8 @@ The first command reads the three February products and the Gaia and PS1 mean ta
 
 ### Brightness and size
 
+The new 2021 four-pixel apertures give approximately i = 22.85 ± 0.22 and 22.72 ± 0.17 AB in time order. These direct aperture checks omit some crowding and calibration errors, especially for January. The corrected January centroid and S/N refer to the star-subtracted fit. The added VR, r and i images from 2020 supply astrometry only. No magnitude contributes to the orbit.
+
 CFHT medians are r = 23.12 AB and g = 23.95 AB from eight exposures each (g − r = +0.83 AB). Hᵣ ≈ 6.3 (6.29) uses zero phase at 48.72 AU from the Sun and 47.75 AU from Earth. Using CFHT MegaCam solar AB magnitudes from [Willmer (2018)](https://mips.as.arizona.edu/~cnaw/sun.html) (m_☉,r = −26.94 AB, solar g − r ≈ 0.40), the illustrative effective diameter D = 2 AU · 10^[0.2(m_☉,r − Hᵣ)] / √pᵣ is 338, 195 and 151 km for r-band geometric albedos pᵣ = 0.04, 0.12 and 0.20, respectively. Albedo and size remain unconstrained without thermal or occultation measurements. Subaru `HSC-r2` gives 22.97 AB (adopted zero point 33.735).
 
 ## Targeted Pan-STARRS1 check
@@ -167,17 +221,18 @@ The earlier three-opposition version ([ckb0801_link_checks.webp](../../assets/ck
 
 ## Further checks and follow-up
 
-Archive footprints suggest two useful checks on the February recovery. The 61 s i exposure `c4d_210207_024017` is 103 s later with only about 0.067″ of expected motion. The 135 s exposure `c4d_210121_042402` would provide a much longer baseline. Neither has a verified source measurement. The 8 January 2019 Subaru visit `HSCA16174800` still needs a detector-coverage check. Two May 2026 CFHT pointings (3319760 and 3319968) may also merit review upon release.
+The 8 January 2019 Subaru visit `HSCA16174800` still needs a detector-coverage check. Two CFHT pointings on 13 and 15 May 2026 (3319760 and 3319968) have a listed release date of 31 August 2027. Their footprints alone do not establish detector coverage.
 
-The [planning table](ephemeris_2026_2027.csv) spans 15 November 2026 to 15 March 2027 at five-day intervals with 10 January added. On **10 January 2027 at 06:00 UTC** from X05 the prediction is RA 116.418437°, Dec +21.863007° with formal 1σ semiaxes 0.337″ × 0.047″ at PA 103.5°. Its use assumes the linkage and error model hold.
+The [planning table](ephemeris_2026_2027.csv) spans 15 November 2026 to 15 March 2027 in five-day steps with 10 January added. On **10 January 2027 at 06:00 UTC** from X05 the primary prediction is RA 116.418505°, Dec +21.862991° with formal 1σ semiaxes 0.297″ × 0.040″ at PA 103.5°. Its use assumes the linkage and error model hold.
 
 ## Credits and archive references
 
 - Canadian Astronomy Data Centre (CADC) / CFHT MegaPrime archival observations of ZwCl 0628 from runs `08BC04`, `09BC09` and `10AC11` (PI Henk Hoekstra, FITS `OBSERVER: QSO Team`). Based on observations obtained with MegaPrime/MegaCam, a joint project of CFHT and CEA/DAPNIA, at the Canada-France-Hawaii Telescope operated by the National Research Council of Canada, the Institut National des Sciences de l'Univers of the Centre National de la Recherche Scientifique of France, and the University of Hawaii.
 - Subaru Telescope / Hyper Suprime-Cam Legacy Archive (`la2020`), program `o18227` (FITS `OBSERVER: Sheppard,Tholen,Trujillo`), operated by the National Astronomical Observatory of Japan (NAOJ).
 - Cerro Tololo Inter-American Observatory (CTIO) / Víctor M. Blanco 4-m Telescope Dark Energy Camera (DECam), archival program `2019B-0323` (PI Alfredo Zenteno, FITS `OBSERVER: Alfredo Zenteno` on 9 Dec 2019 and `Agustin Diaz, Zenteno` on 10 Dec 2019), retrieved via the NSF NOIRLab Astro Data Lab SIA and cutout services.
-- Blanco DECam program [2021A-0149](https://lss.fnal.gov/archive/2022/pub/fermilab-pub-22-209-ldrd-ppd.pdf#page=16) (PI Alfredo Zenteno, FITS OBSERVER Zenteno) and control program 2020A-0399 (FITS OBSERVER Alfredo Zenteno) via the NOIRLab Astro Data Archive.
+- Additional Blanco DECam observations from the NOIRLab Astro Data Archive include 2018B-0122 (DTPI and OBSERVER Rest), 2020A-0399 (OBSERVER Agustin Diaz on 14 March and Alfredo Zenteno on 17 March, DTPI Zenteno in the latter images) and 2020B-0241 (DTPI Zenteno, OBSERVER A. Zenteno).
+- Blanco DECam program [2021A-0149](https://lss.fnal.gov/archive/2022/pub/fermilab-pub-22-209-ldrd-ppd.pdf#page=16) (PI Alfredo Zenteno, FITS OBSERVER Zenteno) and the separate control from program 2020A-0399 (FITS OBSERVER Alfredo Zenteno) via the NOIRLab Astro Data Archive.
 - Pan-STARRS1 Surveys (`PS1` DR2, STScI MAST) supplied supporting shift-and-stack warps, static controls and local `i`-band photometric reference stars.
-- ESA Gaia DR3 (accessed via CDS/CfA VizieR `I/355/gaiadr3` for December and via GAVO for February) supplied the astrometric reference catalogue.
+- ESA Gaia DR3 (accessed via CDS/CfA VizieR `I/355/gaiadr3` for the December pair and via GAVO for the 2020–21 exposures) supplied the astrometric reference catalogue.
 
 See [catalogue checks and limitations](catalogue_checks.md) for the scope of the identification search.

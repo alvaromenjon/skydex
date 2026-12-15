@@ -17,7 +17,7 @@
 # comment
 ! line Archival CFHT 3.6-m MegaPrime Elixir single visits (RUNID 08BC04, PI H. Hoekstra).
 ! line 2008-11-02 UTC: 4 g.MP9401 + 4 r.MP9601 (120.1 s) over 23.2 min; 0.56 arcsec total motion.
-! line FITS OBSERVER is QSO Team. Observer block and MPC prog code omitted pending SARC guidance.
+! line FITS OBSERVER is QSO Team. Observer block and MPC prog code omitted for this review.
 ! line Open-shutter midpoint from MJDATE plus half of EXPTIME (verified vs DATE-OBS and UTC-OBS).
 trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
 CKB0801|CCD|568|2008-11-02T14:28:02.999Z|97.4662824|+24.8809112|0.052|0.053|Gaia3|1.033|0.87|120.13|113

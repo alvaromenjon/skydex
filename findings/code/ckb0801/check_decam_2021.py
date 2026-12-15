@@ -100,8 +100,8 @@ def stamp(image, xy, radius=10):
     return image[j-radius:j+radius+1,i-radius:i+radius+1]
 
 
-def stars(image,w,t,origin,gaia):
-    rows = read_table(gaia)
+def stars(image,w,t,origin,gaia,width_limits=(1.35,2.0)):
+    rows = gaia if isinstance(gaia,list) else read_table(gaia)
     ra,dec,p=col(rows,'ra'),col(rows,'dec'),col(rows,'parallax')
     a,b=np.deg2rad(ra),np.deg2rad(dec)
     ex,ey,ez=get_body_barycentric('earth',t).xyz.value
@@ -130,7 +130,7 @@ def stars(image,w,t,origin,gaia):
                           bounds=([-3,-3,1,-np.inf,0],[3,3,3,np.inf,1e5]))
         dx,dy,width,_,height=sol.x
         at=ij+np.array([dx,dy])
-        if np.linalg.norm(at-ref[k])>1.3 or height<22*sig or not 1.35<width<2.0:
+        if np.linalg.norm(at-ref[k])>1.3 or height<22*sig or not width_limits[0]<width<width_limits[1]:
             continue
         arr=stamp(image,at,13)
         v,u=np.mgrid[-13:14,-13:14]

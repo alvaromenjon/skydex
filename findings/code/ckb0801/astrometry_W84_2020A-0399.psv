@@ -1,0 +1,26 @@
+# version=2022
+# observatory
+! mpcCode W84
+! name Cerro Tololo Inter-American Observatory - DECam
+# submitter
+! name A. Menjon
+# measurers
+! name A. Menjon
+# telescope
+! design Prime Focus
+! aperture 4.0
+! detector CCD
+! pixelScale 0.263
+# software
+! astrometry Empirical 2D PSF fit on NOIRLab InstCal pixels tied to Gaia DR3
+# comment
+! line Archival CTIO 4-m DECam InstCal exposures (PROPID 2020A-0399).
+! line 2020-03-14 (EXPNUM 942564, CCD S15, r, OBSERVER Agustin Diaz).
+! line 2020-03-17 (EXPNUM 943667, CCD S12, i, OBSERVER Alfredo Zenteno).
+! line 2020-03-17 (EXPNUM 943673, CCD S12, r, OBSERVER Alfredo Zenteno).
+! line EXPNUM 942564 has reduced weight because of a nearby bright star.
+! line Review data. Observer credits and MPC program codes remain to be finalized.
+trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
+CKB0801|CCD|W84|2020-03-14T00:56:27.819Z|107.7781032|+23.4496065|0.260|0.260|Gaia3|0.855|1.28|83|115
+CKB0801|CCD|W84|2020-03-17T02:10:12.203Z|107.7617538|+23.4499458|0.120|0.120|Gaia3|0.835|1.00|124|109
+CKB0801|CCD|W84|2020-03-17T02:20:49.907Z|107.7616735|+23.4499949|0.120|0.120|Gaia3|0.873|1.12|82|120

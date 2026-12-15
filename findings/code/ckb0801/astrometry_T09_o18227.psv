@@ -19,6 +19,6 @@
 ! line FITS OBSERVER: Sheppard,Tholen,Trujillo (2019-01-06 UTC; 380 s HSC-r2, CCD 096).
 ! line Visit 161020, FRAMEID HSCA16102056. Nearby r=17.8 star at 2.70 arcsec.
 ! line Only T09 exposure measured. PS1 provides supporting evidence only.
-! line Observer block omitted pending MPC SARC guidance on observer credits and prog code.
+! line Review data. Observer credits and MPC program codes remain to be finalized.
 trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
 CKB0801|CCD|T09|2019-01-06T07:12:45.685Z|107.6742128|+23.5404149|0.032|0.032|Gaia3|1.561|1.15|380|28

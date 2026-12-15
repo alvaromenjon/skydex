@@ -13,11 +13,13 @@
 ! pixelScale 0.263
 # software
 ! astrometry Empirical 2D PSF fit on NOIRLab InstCal pixels tied to Gaia DR3
-! photometry PS1-calibrated DECam i magnitudes supplied separately for review
+! photometry Approximate i-band checks reported separately
 # comment
-! line Archival CTIO 4-m DECam InstCal i exposure (2021A-0149, PI A. Zenteno).
-! line 2021-02-07 (EXPNUM 964158, CCD S31, OBSERVER Zenteno).
-! line One targeted recovery. No motion measurement within this night.
-! line Observer block omitted pending MPC SARC guidance on observer credits and prog code.
+! line Archival CTIO 4-m DECam InstCal exposures (PROPID 2021A-0149).
+! line 2021-02-07 (EXPNUM 964158, CCD S31, i, OBSERVER Zenteno).
+! line 2021-02-07 (EXPNUM 964159, CCD N16, i, OBSERVER Zenteno).
+! line Separate detectors 103 s apart. The pair does not resolve motion.
+! line Review data. Observer credits and MPC program codes remain to be finalized.
 trkSub|mode|stn|obsTime|ra|dec|rmsRA|rmsDec|astCat|logSNR|seeing|exp|nStars
 CKB0801|CCD|W84|2021-02-07T02:39:04.787Z|109.2892121|+23.2315917|0.100|0.100|Gaia3|0.981|1.03|89|82
+CKB0801|CCD|W84|2021-02-07T02:40:47.844Z|109.2892187|+23.2315366|0.120|0.120|Gaia3|0.874|0.99|61|90
