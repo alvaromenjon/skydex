@@ -38,7 +38,7 @@ The [integrator](orbit_de440_8planet.py) uses the Sun and eight planets with JPL
 | Inclination | 3.24265° ± 0.00003° |
 | Osculating period | 304.811 ± 0.008 Julian years |
 
-The epoch is JD 2455178.650469 TDB in the J2000 ecliptic frame. The viewer uses heliocentric elements at the same epoch. The period is 2π√(a³/μ) divided by 365.25 for μ in AU³/day², using the mass parameter for the corresponding frame. The low inclination and eccentricity are consistent with the classical belt region. Dynamical classification would require longer integrations.
+The epoch is 13 December 2009 (JD 2455178.650469 TDB) in the J2000 ecliptic frame. The viewer uses heliocentric elements at the same epoch. The period is 2π√(a³/μ) divided by 365.25 for μ in AU³/day², using the mass parameter for the corresponding frame. The low inclination and eccentricity are consistent with the classical belt region. Dynamical classification would require longer integrations.
 
 **How much does March matter?** The 23-position comparison on ten nights retains 4 January 2020 and all three 2021 detections. Adding March changes the semimajor axis by +0.00018 AU. Giving 14 March its original weight or removing the night altogether changes the primary value by less than 0.00007 AU. In the equal-weight stress test the shift is larger, +0.00194 AU. All formal errors assume the linkage is correct and omit shared calibration errors, including those within a night. The last column is the formal major semiaxis on 10 January 2027 at 06:00 UTC from X05.
 
@@ -129,19 +129,21 @@ Artificial sources at the same separation around 20 similar stars gave 159 usabl
 
 **Excluded measurements.** The single 2 February 2020 z signal weakens after subtraction. Its diagnostics are supplied for inspection and its coordinates enter no orbit. The 30 s g exposures on 14 and 17 March give fixed scores of 2.11 and 2.32. The 21 November 2006 SDSS scan gives a combined g, r, i, z score of 4.31 in a crowded field without resolved motion. None of these images adds an opposition.
 
-### Replay the additional pixels
+### Replay the DECam pixels (December 2019 and 2020–2021)
 
-The [measurement records](decam_recoveries.json) list the NOIRLab URLs under `archive_urls` for the science image, quality mask and weights (`ooi`, `ood`, `oow`) of each exposure. Save each product under its `input_names` filename in a directory outside the repository. The archive URL ends with the original mosaic MD5. To test a single exposure, download only its three products. The last row of the table is optional.
+The [measurement records](decam_recoveries.json) list the NOIRLab URLs under `archive_urls` for the science image, quality mask and weights (`ooi`, `ood`, `oow`) of all eight non-964158 DECam exposures (the two December 2019 exposures `915747` and `916042`, the six 2020–2021 recoveries, and the optional excluded exposure `928882`). Combined with [check_decam_2021.py](check_decam_2021.py) for `964158`, all nine DECam astrometric positions have pixel-level replays from public NOIRLab InstCal products. Save each product under its `input_names` filename in a directory outside the repository. The archive URL ends with the original mosaic MD5. To test a single exposure, download only its three products.
 
 ```sh
+python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --exposure 915747
+python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --exposure 916042
 python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --exposure 924445
 python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --injections
 python3 findings/code/ckb0801/check_decam_recoveries.py DIRECTORY --exposure 928882
 ```
 
-The [pixel verifier](check_decam_recoveries.py) uses the fitting routines in [check_decam_2021.py](check_decam_2021.py). It verifies the complete mosaic MD5 or the SHA-256 of the saved primary plus compressed detector HDU for the 2020 extracts. It checks the exposure, detector, filter, UTC midpoint and the mask and weights within the fit. It remeasures the plate from the [selected Gaia DR3 stars](decam_gaia.csv) with proper motion and parallax at mid-exposure, constructs the empirical profile, fits the source and compares with the orbit input to 0.002″. The Gaia list fixes star selection for replay. The 2021 direct profiles include predicted trailing above 0.2 pixel. The corrected 21 January fit uses the local stellar profile after removing the neighbor.
+The [pixel verifier](check_decam_recoveries.py) uses the fitting routines in [check_decam_2021.py](check_decam_2021.py) for the 2020–2021 exposures and replays the original constant-offset empirical PSF reduction (`r_fit = 5`, 11 × 11 mask/weight check, `19 × 19` PSF from up to 18 brightest Gaia DR3 stars) for the December 2019 pair (`915747` and `916042`). It verifies the complete mosaic MD5 or the SHA-256 of the saved primary plus compressed detector HDU for the 2020 extracts. It checks the exposure, detector, filter, UTC midpoint and the mask and weights within the fit. It remeasures the plate from the [selected Gaia DR3 stars](decam_gaia.csv) propagated to mid-exposure, constructs the empirical profile, fits the source and compares with the orbit input to 0.002″. The Gaia list fixes star selection for replay. The 2021 direct profiles include predicted trailing above 0.2 pixel. The corrected 21 January fit uses the local stellar profile after removing the neighbor.
 
-The replay also tests the effect of masking and subtracting the March neighbors. The optional injection run tests 240 direct-fit sources per exposure and repeats the January 2021 bias test with 160 placements around comparable stars. The measurement records also preserve the alternative stellar profiles, control identifiers, subtraction scores and filter and scale variations. These separate diagnostics use the same images and cannot be counted as independent detections. In particular, the 17 March r comparison for 14 March and its reciprocal reuse the same pair.
+The replay also tests the effect of masking and subtracting the March neighbors. The optional `--injections` run tests 240 direct-fit sources per 2020–2021 exposure and repeats the January 2021 bias test with 160 placements around comparable stars. The measurement records also preserve the alternative stellar profiles, control identifiers, subtraction scores and filter and scale variations. These separate diagnostics use the same images and cannot be counted as independent detections. In particular, the 17 March r comparison for 14 March and its reciprocal reuse the same pair.
 
 ### Original DECam exposure 964158 on 7 February 2021
 
@@ -207,7 +209,7 @@ The first command reads the three February products and the Gaia and PS1 mean ta
 
 The new 2021 four-pixel apertures give approximately i = 22.85 ± 0.22 and 22.72 ± 0.17 AB in time order. These direct aperture checks omit some crowding and calibration errors, especially for January. The corrected January centroid and S/N refer to the star-subtracted fit. The added VR, r and i images from 2020 supply astrometry only. No magnitude contributes to the orbit.
 
-CFHT medians are r = 23.12 AB and g = 23.95 AB from eight exposures each (g − r = +0.83 AB). Hᵣ ≈ 6.3 (6.29) uses zero phase at 48.72 AU from the Sun and 47.75 AU from Earth. Using CFHT MegaCam solar AB magnitudes from [Willmer (2018)](https://mips.as.arizona.edu/~cnaw/sun.html) (m_☉,r = −26.94 AB, solar g − r ≈ 0.40), the illustrative effective diameter D = 2 AU · 10^[0.2(m_☉,r − Hᵣ)] / √pᵣ is 338, 195 and 151 km for r-band geometric albedos pᵣ = 0.04, 0.12 and 0.20, respectively. Albedo and size remain unconstrained without thermal or occultation measurements. Subaru `HSC-r2` gives 22.97 AB (adopted zero point 33.735).
+CFHT medians are r = 23.12 AB and g = 23.95 AB from eight exposures each (g − r = +0.83 AB). Hᵣ ≈ 6.3 (6.29) uses zero phase at 48.72 AU from the Sun and 47.75 AU from Earth. Standard g, r to V transformations (e.g., Lupton 2005 V = r + 0.44(g − r) − 0.02 or Jester et al. 2005) imply V-band H ≈ 6.6–6.7 when phase effects are neglected. Using CFHT MegaCam solar AB magnitudes from [Willmer (2018)](https://mips.as.arizona.edu/~cnaw/sun.html) (m_☉,r = −26.94 AB, solar g − r ≈ 0.40), the illustrative effective diameter D = 2 AU · 10^[0.2(m_☉,r − Hᵣ)] / √pᵣ is 338, 195 and 151 km for r-band geometric albedos pᵣ = 0.04, 0.12 and 0.20, respectively. Albedo and size remain unconstrained without thermal or occultation measurements. Subaru `HSC-r2` gives 22.97 AB (adopted zero point 33.735).
 
 ## Targeted Pan-STARRS1 check
 

@@ -1,5 +1,113 @@
 [
   {
+    "expnum": 915747,
+    "ccd": "N14",
+    "hdu": 45,
+    "filter": "i",
+    "seconds": 200.0,
+    "program": "2019B-0323",
+    "utc_mid": "2019-12-09T07:06:25.041Z",
+    "input_names": {
+      "ooi": "c4d_191209_070445_ooi_i_v1.fits.fz",
+      "ood": "c4d_191209_070445_ood_i_v1.fits.fz",
+      "oow": "c4d_191209_070445_oow_i_v1.fits.fz"
+    },
+    "archive_urls": {
+      "ooi": "https://astroarchive.noirlab.edu/api/retrieve/642fed982d05f4a2b0f6030e065f3844/",
+      "ood": "https://astroarchive.noirlab.edu/api/retrieve/4a517f090c1c5b09d919c4eab526ec52/",
+      "oow": "https://astroarchive.noirlab.edu/api/retrieve/8139949a4fcab36c55ac6762ba6bdeea/"
+    },
+    "reference_orbit_size": 17,
+    "reference_deg": [
+      109.30572264106458,
+      23.29523889840313
+    ],
+    "adopted": "direct_constant_2019",
+    "sigma_axis_as": 0.07,
+    "ra_deg": 109.30573278440923,
+    "dec_deg": 23.295253869718113,
+    "snr": 9.001861565673597,
+    "chi2_reduced": 1.0596604303811241,
+    "n_psf": 14,
+    "plate": {
+      "n_gaia": 14,
+      "const_shift_en_as": [
+        0.0075,
+        0.0227
+      ],
+      "loo_const_en_as": [
+        0.0037,
+        0.0144
+      ],
+      "loo_lin_en_as": [
+        0.0037,
+        0.0164
+      ],
+      "ra_lin_deg": 109.3057336723191,
+      "dec_lin_deg": 23.29525618632266
+    },
+    "quality": {
+      "fit_box_radius_px": 5,
+      "bad_fit_box": 0,
+      "weight_map": true,
+      "note": "6.5 pixels from flagged edge; central 11x11 fit box clear"
+    }
+  },
+  {
+    "expnum": 916042,
+    "ccd": "S13",
+    "hdu": 24,
+    "filter": "i",
+    "seconds": 200.0,
+    "program": "2019B-0323",
+    "utc_mid": "2019-12-10T07:03:09.015Z",
+    "input_names": {
+      "ooi": "c4d_191210_070129_ooi_i_v1.fits.fz",
+      "ood": "c4d_191210_070129_ood_i_v1.fits.fz",
+      "oow": "c4d_191210_070129_oow_i_v1.fits.fz"
+    },
+    "archive_urls": {
+      "ooi": "https://astroarchive.noirlab.edu/api/retrieve/57e927413bf88f878b0efe36886dfff8/",
+      "ood": "https://astroarchive.noirlab.edu/api/retrieve/cea389b45bcfca08d15c3bee589bbe1a/",
+      "oow": "https://astroarchive.noirlab.edu/api/retrieve/87e969097ae8e787b6e5159e255391ff/"
+    },
+    "reference_orbit_size": 17,
+    "reference_deg": [
+      109.28931061096011,
+      23.297274844230696
+    ],
+    "adopted": "direct_constant_2019",
+    "sigma_axis_as": 0.08,
+    "ra_deg": 109.28931025045142,
+    "dec_deg": 23.297258760703347,
+    "snr": 7.730903394267927,
+    "chi2_reduced": 0.7559827261327287,
+    "n_psf": 18,
+    "plate": {
+      "n_gaia": 24,
+      "const_shift_en_as": [
+        0.0313,
+        0.0557
+      ],
+      "loo_const_en_as": [
+        0.0058,
+        0.0132
+      ],
+      "loo_lin_en_as": [
+        0.0046,
+        0.013
+      ],
+      "ra_lin_deg": 109.28930992682422,
+      "dec_lin_deg": 23.29725945921474
+    },
+    "quality": {
+      "fit_box_radius_px": 5,
+      "bad_fit_box": 0,
+      "weight_map": true,
+      "note": "open detector interior; central 11x11 and 17x17 masks clear"
+    }
+  },
+  {
     "expnum": 924445,
     "ccd": "N20",
     "hdu": 51,

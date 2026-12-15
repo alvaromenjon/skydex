@@ -1,4 +1,4 @@
-"""Replay six DECam recoveries and the optional 2 February 2020 control.
+"""Replay eight DECam recoveries (Dec 2019 and 2020–2021) and the optional 2 Feb 2020 control.
 
 Give one or more directories of NOIRLab InstCal products. Read only.
 The accepted Gaia DR3 samples are frozen, but all plates, stellar profiles
@@ -7,6 +7,7 @@ and target centroids are remeasured from native pixels.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,7 @@ from astropy.io import fits
 from astropy.time import Time
 from astropy.wcs import WCS
 from scipy.ndimage import map_coordinates, shift
+from scipy.optimize import least_squares
 
 from check_decam_2021 import (PIX, R, X, Y, build_psf, fit, inject, local_test,
                               mad, read_table, stamp, stars, translate)
@@ -173,7 +175,139 @@ def check_january_bias(image, pred, bright, maps, flux, expected):
             print(f"  N28 {scope} {mode} N={len(subset)} median outward error {np.median(bias):+.3f} arcsec")
 
 
+def _gauss2d_2019(data, cx0, cy0, fwhm_init, rbox=6, bg_in=8.0, bg_out=14.0):
+    ny, nx = data.shape
+    ix0, iy0 = int(round(cx0)), int(round(cy0))
+    ya, xa = np.mgrid[max(0, iy0 - int(bg_out) - 2):min(ny, iy0 + int(bg_out) + 3),
+                      max(0, ix0 - int(bg_out) - 2):min(nx, ix0 + int(bg_out) + 3)]
+    rr = np.hypot(xa - cx0, ya - cy0)
+    ann = data[ya[(rr >= bg_in) & (rr <= bg_out)], xa[(rr >= bg_in) & (rr <= bg_out)]]
+    med0 = np.median(ann)
+    mad0 = 1.4826 * np.median(np.abs(ann - med0))
+    clean = ann[np.abs(ann - med0) < 3.5 * max(mad0, 1e-3)]
+    sky_med = float(np.median(clean))
+    sky_std = float(1.4826 * np.median(np.abs(clean - sky_med)))
+    yy, xx = np.mgrid[iy0 - rbox:iy0 + rbox + 1, ix0 - rbox:ix0 + rbox + 1]
+    patch = data[iy0 - rbox:iy0 + rbox + 1, ix0 - rbox:ix0 + rbox + 1]
+
+    def res(par):
+        amp, x, y, sig, c0 = par
+        mod = c0 + amp * np.exp(-0.5 * ((xx - x)**2 + (yy - y)**2) / (sig**2))
+        return (patch - mod).ravel()
+
+    p0 = [max(1.0, float(np.max(patch) - sky_med)), float(cx0), float(cy0), fwhm_init / 2.3548, sky_med]
+    fg = least_squares(res, p0, bounds=([0.0, cx0 - 3.5, cy0 - 3.5, 0.7, -np.inf],
+                                        [np.inf, cx0 + 3.5, cy0 + 3.5, 4.5, np.inf]))
+    amp, gx, gy, gsig, _ = fg.x
+    return {"amp": float(amp), "x": float(gx), "y": float(gy), "sky_med": sky_med, "sky_std": sky_std}
+
+
+def _psf_2019(data, star_list, r_half=9):
+    stamps = []
+    yy, xx = np.mgrid[-r_half:r_half + 1, -r_half:r_half + 1]
+    rr = np.hypot(xx, yy)
+    for st in star_list:
+        ix, iy = int(round(st["x"])), int(round(st["y"]))
+        sub = data[iy - r_half - 2:iy + r_half + 3, ix - r_half - 2:ix + r_half + 3] - st["sky_med"]
+        shifted = shift(sub, (-(st["y"] - iy), -(st["x"] - ix)), order=3, mode="nearest")
+        core = shifted[2:-2, 2:-2]
+        norm = float(np.sum(core[rr <= 4.5]))
+        if norm > 0:
+            stamps.append(core / norm)
+    psf = np.median(np.stack(stamps, axis=0), axis=0)
+    psf -= np.median(psf[(rr >= 7.0) & (rr <= 9.0)])
+    psf /= float(np.sum(psf[rr <= 4.5]))
+    return psf, len(stamps)
+
+
+def _fit_emp_2019(data, psf, cx0, cy0, sky_med, sky_std, r_fit=5):
+    r_half = psf.shape[0] // 2
+    ix0, iy0 = int(round(cx0)), int(round(cy0))
+    patch = data[iy0 - r_fit:iy0 + r_fit + 1, ix0 - r_fit:ix0 + r_fit + 1]
+    c_off = r_half - r_fit
+
+    def res(par):
+        flux, dx, dy, bg = par
+        shifted = shift(psf, (dy, dx), order=3, mode="nearest")
+        model = bg + flux * shifted[c_off:c_off + 2 * r_fit + 1, c_off:c_off + 2 * r_fit + 1]
+        return (patch - model).ravel()
+
+    p0 = [max(10.0, float(np.sum(patch - sky_med))), float(cx0 - ix0), float(cy0 - iy0), float(sky_med)]
+    fg = least_squares(res, p0, bounds=([0.0, -3.0, -3.0, -np.inf], [np.inf, 3.0, 3.0, np.inf]))
+    flux, dx, dy, bg = fg.x
+    cov = np.linalg.inv(fg.jac.T @ fg.jac) * (sky_std**2)
+    eflux = float(math.sqrt(max(0.0, cov[0, 0])))
+    shifted = shift(psf, (dy, dx), order=3, mode="nearest")
+    mod = bg + flux * shifted[c_off:c_off + 2 * r_fit + 1, c_off:c_off + 2 * r_fit + 1]
+    red_chi2 = float(np.sum(((patch - mod) / sky_std)**2) / (patch.size - 4))
+    return {"x": float(ix0 + dx), "y": float(iy0 + dy),
+            "snr": float(flux / eflux) if eflux > 0 else 0.0, "chi2": red_chi2}
+
+
+def measure_dec2019(record, directories, catalogue):
+    """Replay the December 2019 constant-offset empirical PSF reduction."""
+    pri, h, detector = read_detector(record, "ooi", directories)
+    t = Time(pri["MJD-OBS"] + pri["EXPTIME"] / 172800, format="mjd", scale="utc")
+    assert abs((t - Time(record["utc_mid"])).sec) < .003
+    w = WCS(h)
+    data = detector.astype(float)
+    point = [record["reference_deg"]]
+    tx_pred, ty_pred = [float(v) for v in w.all_world2pix(point, 0)[0]]
+    ix_t, iy_t = int(round(tx_pred)), int(round(ty_pred))
+    r_fit = record["quality"]["fit_box_radius_px"]
+    for kind in ("ood", "oow"):
+        _, hdr, array = read_detector(record, kind, directories)
+        loc = WCS(hdr).all_world2pix(point, 0)[0]
+        if array.shape == detector.shape:
+            assert abs(loc - np.array([tx_pred, ty_pred])).max() < .02
+        ix_m, iy_m = int(round(float(loc[0]))), int(round(float(loc[1])))
+        box = array[iy_m - r_fit:iy_m + r_fit + 1, ix_m - r_fit:ix_m + r_fit + 1]
+        if kind == "ood":
+            assert (box == 0).all()
+        else:
+            assert np.isfinite(box).all() and (box > 0).all()
+
+    rows = [r for r in catalogue if int(r["expnum"]) == record["expnum"]]
+    assert len(rows) == record["plate"]["n_gaia"]
+    dt_yr = t.jyear - 2016.0
+    measured = []
+    for r in rows:
+        ra0, dec0 = float(r["ra"]), float(r["dec"])
+        pmra, pmdec = float(r["pmra"] or 0.0), float(r["pmdec"] or 0.0)
+        ra_ep = ra0 + (pmra * dt_yr / 3.6e6) / math.cos(math.radians(dec0))
+        dec_ep = dec0 + (pmdec * dt_yr / 3.6e6)
+        px, py = [float(v) for v in w.all_world2pix([[ra_ep, dec_ep]], 0)[0]]
+        fg = _gauss2d_2019(data, px, py, h["FWHM"])
+        fg.update({"ra_ep": ra_ep, "dec_ep": dec_ep})
+        measured.append(fg)
+
+    bright = sorted(measured, key=lambda s: -s["amp"])[:min(18, len(measured))]
+    psf, n_psf = _psf_2019(data, bright, r_half=9)
+    assert n_psf == record["n_psf"]
+    dE, dN = [], []
+    for st in measured:
+        ep = _fit_emp_2019(data, psf, st["x"], st["y"], st["sky_med"], st["sky_std"], r_fit=r_fit)
+        ra_e, dec_e = [float(v) for v in w.all_pix2world([[ep["x"], ep["y"]]], 0)[0]]
+        dE.append((ra_e - st["ra_ep"]) * math.cos(math.radians(st["dec_ep"])) * 3600.0)
+        dN.append((dec_e - st["dec_ep"]) * 3600.0)
+
+    fg_t = _gauss2d_2019(data, tx_pred, ty_pred, h["FWHM"], rbox=5)
+    ep_t = _fit_emp_2019(data, psf, fg_t["x"], fg_t["y"], fg_t["sky_med"], fg_t["sky_std"], r_fit=r_fit)
+    ra_raw, dec_raw = [float(v) for v in w.all_pix2world([[ep_t["x"], ep_t["y"]]], 0)[0]]
+    ra_cal = ra_raw - float(np.mean(dE)) / (3600.0 * math.cos(math.radians(dec_raw)))
+    dec_cal = dec_raw - float(np.mean(dN)) / 3600.0
+    sky = SkyCoord(ra_cal, dec_cal, unit="deg")
+    expected = SkyCoord(record["ra_deg"], record["dec_deg"], unit="deg")
+    assert sky.separation(expected).arcsec < .002
+    np.testing.assert_allclose([ep_t["snr"], ep_t["chi2"]], [record["snr"], record["chi2_reduced"]], atol=.01)
+    print(f"{record['expnum']} {record['ccd']}  {sky.ra.deg:.8f} {sky.dec.deg:+.8f}"
+          f"  S/N {ep_t['snr']:.2f}  {len(measured)} stars  {record['adopted']}")
+    return sky
+
+
 def measure(record, directories, catalogue, injections=False):
+    if record["adopted"] == "direct_constant_2019":
+        return measure_dec2019(record, directories, catalogue)
     pri, h, detector = read_detector(record, "ooi", directories)
     t = Time(pri["MJD-OBS"] + pri["EXPTIME"]/172800, format="mjd", scale="utc")
     assert abs((t - Time(record["utc_mid"])).sec) < .003
