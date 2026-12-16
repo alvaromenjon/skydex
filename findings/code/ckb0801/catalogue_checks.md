@@ -1,6 +1,6 @@
 # CKB0801 identification checks
 
-Updated 15 December 2026 · CFHT ZwCl 0628 field (`CAND_22`), Subaru HSC and CTIO DECam.
+Updated 16 December 2026 · CFHT ZwCl 0628 field (`CAND_22`), Subaru HSC and CTIO DECam.
 
 **No catalogue track examined accounts for the 26 positions.** A foreground object could still contaminate an individual exposure. These tests cannot exclude poorly determined or unpublished orbits or establish discovery priority.
 
@@ -46,5 +46,6 @@ The [control table](decam_known_objects.csv) gives positions and offsets from [J
 - **1998 WG24** fell off the active array on 9 December 2019. On 10 December, 21 January 2021 and the two 7 February exposures its measured separations from Horizons were 0.025″, 0.114″, 0.034″ and 0.099″. All four use different detectors from CKB0801.
 - **(32094) 2000 KX32** on 9 December and **(156156) 2001 TM95** in the first February exposure share CKB0801's CCD. The fits include trailing for the fast asteroids. Three flagged KX32 pixels outside its 11 × 11 core are masked. TM95 moved 0.747″ against 0.763″ predicted over 103.057 s across the two February images.
 - On the March detectors **(433861)** gives 0.106″ on 14 March, and **(250138)** gives 0.066″ and 0.065″ on 17 March. The much brighter (2043) gives 0.013″ and 0.006″ with poorer profile fits. Blank mask counts indicate that the eight-pixel count was not recorded.
+- **CFHT MegaPrime controls ([cfht_known_objects.csv](cfht_known_objects.csv)).** Nine clean trailed-Gaussian measurements of five numbered asteroids across all four CFHT nights — (204182) 2004 BZ52 (four frames on 2 Nov 2008, 0.059″–0.072″), (216412) 2008 RF54 (14 Nov 2009, 0.058″), (544565) 2014 WO124 (two frames on 13 Dec 2009, 0.046″–0.064″), (76384) 2000 FE (9 Jan 2010 `g` on the same CCD `ccd25`, 0.028″) and (130212) 2000 AD220 (9 Jan 2010 `r`, 0.018″) — match JPL Horizons (`T14@399`) to **0.018″–0.072″** (median 0.059″). Two additional star-blended control measurements ((76729) 2000 JZ39 3.7″ from an r = 16.5 star; (76384) 2000 FE `r` 0.8″ from an r = 20.9 star) were omitted from the clean table.
 
 The [verifier](verify_ckb0801_orbit.py) reproduces the orbit from the nine review files. Catalogue queries are separate.
